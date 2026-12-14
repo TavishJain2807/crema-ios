@@ -1,0 +1,54 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Crema.app (iphoneos, unsigned)
+        run: |
+          xcodebuild \
+            -project Crema.xcodeproj \
+            -scheme Crema \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package Crema.ipa
+        run: |
+          mkdir -p build/Payload
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/Crema.app build/Payload/
+          cd build
+          zip -r -y Crema.ipa Payload
+          ls -lh Crema.ipa
+
+      - name: Upload Crema.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Crema-ipa
+          path: build/Crema.ipa
+          retention-days: 30
