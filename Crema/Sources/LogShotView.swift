@@ -68,6 +68,7 @@ struct LogShotView: View {
     @State private var isSaving = false
     @State private var formError = ""
     @State private var showAddBeanSheet = false
+    @State private var showNFCWriter = false
     @State private var hasAppliedInitial = false
 
     private var doseVal: Double? { Double(doseText.replacingOccurrences(of: ",", with: ".")) }
@@ -144,14 +145,27 @@ struct LogShotView: View {
                     .padding(.bottom, 36)
                 }
             }
-            .navigationTitle(editingShot != nil ? "Edit Entry" : (isCafe ? "Café Visit" : "Log a Shot"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(editingShot != nil ? "Edit entry" : (isCafe ? "Café visit" : "Log a shot"))
+                        .font(.system(size: 19, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.ink)
+                }
                 if editingShot != nil {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { dismiss() }
                     }
                 } else {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            showNFCWriter = true
+                        } label: {
+                            Image(systemName: "wave.3.right.circle")
+                                .foregroundStyle(CremaTheme.copper)
+                        }
+                        .accessibilityLabel("Program NFC tag")
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Reset") {
                             resetForm(prefill: LogPrefill())
@@ -199,6 +213,9 @@ struct LogShotView: View {
                 BeanEditorSheet { created in
                     self.selectedBeanId = created.id
                 }
+            }
+            .sheet(isPresented: $showNFCWriter) {
+                NFCWriterSheet()
             }
         }
     }

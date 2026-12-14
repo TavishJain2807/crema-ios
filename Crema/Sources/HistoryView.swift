@@ -71,7 +71,14 @@ struct HistoryView: View {
                     await store.refreshSilently()
                 }
             }
-            .navigationTitle("History")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("History")
+                        .font(.system(size: 19, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.ink)
+                }
+            }
             .searchable(text: $query, prompt: "Search beans, flavours, grind, café")
         }
     }

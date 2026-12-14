@@ -123,35 +123,52 @@ enum CremaTheme {
 
     static let cream = adaptive(
         light: UIColor(red: 0.961, green: 0.933, blue: 0.890, alpha: 1), // #F5EEE3
-        dark: UIColor(red: 0.078, green: 0.063, blue: 0.055, alpha: 1)   // #14100E
+        dark: UIColor(red: 0.086, green: 0.067, blue: 0.055, alpha: 1)   // #16110E
     )
     static let creamDeep = adaptive(
         light: UIColor(red: 0.929, green: 0.886, blue: 0.820, alpha: 1), // #EDE2D1
-        dark: UIColor(red: 0.129, green: 0.106, blue: 0.090, alpha: 1)   // #211B17
+        dark: UIColor(red: 0.145, green: 0.114, blue: 0.094, alpha: 1)   // #251D18
     )
     static let paper = adaptive(
         light: UIColor(red: 1.000, green: 0.988, blue: 0.969, alpha: 1), // #FFFCF7
-        dark: UIColor(red: 0.118, green: 0.094, blue: 0.082, alpha: 1)   // #1E1815
+        dark: UIColor(red: 0.122, green: 0.094, blue: 0.078, alpha: 1)   // #1F1814
     )
     static let ink = adaptive(
         light: UIColor(red: 0.169, green: 0.106, blue: 0.071, alpha: 1), // #2B1B12
-        dark: UIColor(red: 0.953, green: 0.925, blue: 0.886, alpha: 1)   // #F3ECE2
+        dark: UIColor(red: 0.965, green: 0.925, blue: 0.875, alpha: 1)   // #F6ECDF
     )
     static let inkSoft = adaptive(
         light: UIColor(red: 0.345, green: 0.271, blue: 0.212, alpha: 1), // #584536
-        dark: UIColor(red: 0.808, green: 0.761, blue: 0.706, alpha: 1)
+        dark: UIColor(red: 0.820, green: 0.761, blue: 0.702, alpha: 1)
     )
     static let muted = adaptive(
         light: UIColor(red: 0.486, green: 0.420, blue: 0.361, alpha: 1), // #7C6B5C
-        dark: UIColor(red: 0.600, green: 0.545, blue: 0.494, alpha: 1)
+        dark: UIColor(red: 0.616, green: 0.549, blue: 0.490, alpha: 1)
     )
     static let line = adaptive(
         light: UIColor(red: 0.169, green: 0.106, blue: 0.071, alpha: 0.12),
-        dark: UIColor(red: 0.953, green: 0.925, blue: 0.886, alpha: 0.12)
+        dark: UIColor(red: 0.965, green: 0.925, blue: 0.875, alpha: 0.12)
     )
+    // Exact website clay (#B1552F), hero dark espresso (#2E1D14), olive (#6D7355)
     static let copper = adaptive(
-        light: UIColor(red: 0.608, green: 0.333, blue: 0.149, alpha: 1), // #9B5526
-        dark: UIColor(red: 0.812, green: 0.514, blue: 0.298, alpha: 1)   // #CF834C
+        light: UIColor(red: 0.694, green: 0.333, blue: 0.184, alpha: 1), // #B1552F
+        dark: UIColor(red: 0.769, green: 0.412, blue: 0.247, alpha: 1)   // #C4693F
+    )
+    static let clayDeep = Color(red: 0.561, green: 0.247, blue: 0.118)   // #8F3F1E
+    static let clayWash = adaptive(
+        light: UIColor(red: 0.961, green: 0.890, blue: 0.847, alpha: 1), // #F5E3D8
+        dark: UIColor(red: 0.769, green: 0.412, blue: 0.247, alpha: 0.18)
+    )
+    static let espressoHero = Color(red: 0.180, green: 0.114, blue: 0.078) // #2E1D14
+    static let espressoText = Color(red: 0.965, green: 0.925, blue: 0.875) // #F6ECDF
+    static let heroClay = Color(red: 0.769, green: 0.412, blue: 0.247)     // #C4693F
+    static let olive = adaptive(
+        light: UIColor(red: 0.427, green: 0.451, blue: 0.333, alpha: 1), // #6D7355
+        dark: UIColor(red: 0.588, green: 0.639, blue: 0.451, alpha: 1)
+    )
+    static let oliveWash = adaptive(
+        light: UIColor(red: 0.918, green: 0.922, blue: 0.867, alpha: 1), // #EAEBDD
+        dark: UIColor(red: 0.427, green: 0.451, blue: 0.333, alpha: 0.22)
     )
     static let okGreen = adaptive(
         light: UIColor(red: 0.196, green: 0.451, blue: 0.267, alpha: 1),

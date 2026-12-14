@@ -28,6 +28,7 @@ struct SettingsView: View {
     @State private var adminReg: AdminRegistrationResponse?
 
     // Sheets & confirmations
+    @State private var showNFCWriter = false
     @State private var showRatioCalc = false
     @State private var showPasswordSheet = false
     @State private var showServerSheet = false
@@ -52,10 +53,20 @@ struct SettingsView: View {
                 }
                 .scrollContentBackground(.hidden)
             }
-            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Settings")
+                        .font(.system(size: 19, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.ink)
+                }
+            }
             .task {
                 loadUserFields()
                 await loadExtras()
+            }
+            .sheet(isPresented: $showNFCWriter) {
+                NFCWriterSheet()
             }
             .sheet(isPresented: $showRatioCalc) {
                 RatioCalculatorSheet()
@@ -104,32 +115,16 @@ struct SettingsView: View {
 
     private var nfcSection: some View {
         Section {
-            Picker("Destination", selection: $nfcCafeMode) {
-                Text("Log a shot").tag(false)
-                Text("Log a café visit").tag(true)
+            Button {
+                showNFCWriter = true
+            } label: {
+                Label("Program NFC Sticker (Write In-App)", systemImage: "wave.3.right.circle.fill")
+                    .fontWeight(.semibold)
             }
+            .foregroundStyle(CremaTheme.copper)
 
-            if !nfcCafeMode {
-                Picker("Method", selection: $nfcMethod) {
-                    Text("Last used").tag("")
-                    ForEach(CremaDomain.methods, id: \.self) { m in
-                        Text(m.capitalized).tag(m)
-                    }
-                }
-
-                Picker("Pre-select bean", selection: $nfcBeanId) {
-                    Text("Any / last used").tag(Optional<Int>.none)
-                    ForEach(store.activeBeans) { bean in
-                        Text(bean.name).tag(Optional(bean.id))
-                    }
-                }
-
-                Toggle("Auto-start brew timer", isOn: $nfcAutoTimer)
-                    .tint(CremaTheme.copper)
-            }
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text("iOS Shortcuts URL (Native App)")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Quick Shortcut URL")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Text(nfcNativeURL)
@@ -142,9 +137,8 @@ struct SettingsView: View {
                 store.hapticSuccess()
                 store.showToast("Copied \(nfcNativeURL)")
             } label: {
-                Label("Copy NFC Shortcut URL", systemImage: "doc.on.doc")
+                Label("Copy crema:// Shortcut URL", systemImage: "doc.on.doc")
             }
-            .foregroundStyle(CremaTheme.copper)
 
             Button {
                 if let url = URL(string: "shortcuts://") {
@@ -154,9 +148,9 @@ struct SettingsView: View {
                 Label("Open Apple Shortcuts", systemImage: "bolt.horizontal.circle")
             }
         } header: {
-            Text("NFC Tag Automation")
+            Text("NFC Tag Writer & Automation")
         } footer: {
-            Text("In Apple Shortcuts → Automation → + → NFC → scan your tag → enable Run Immediately → add Open URLs and paste the crema:// link above. Tapping the sticker opens native Crema straight to your timer.")
+            Text("Program blank NTAG tags directly inside Crema (requires paid Apple Developer CoreNFC entitlement) or copy crema://log into Apple Shortcuts → Automation → NFC for free Apple ID profiles.")
         }
     }
 
@@ -248,7 +242,7 @@ struct SettingsView: View {
     }
 
     private var appUpdatesSection: some View {
-        Section("App & Updates (SideStore OTA)") {
+        Section("App & Updates (AltStore / SideStore)") {
             HStack {
                 Text("Installed")
                 Spacer()
@@ -264,6 +258,22 @@ struct SettingsView: View {
                 }
             }
             Button {
+                if let urlStr = store.latestRelease?.altstoreAddUrl, let url = URL(string: urlStr),
+                   UIApplication.shared.canOpenURL(url) {
+                    UIApplication.shared.open(url)
+                } else if let urlStr = store.latestRelease?.sidestoreAddUrl, let url = URL(string: urlStr),
+                          UIApplication.shared.canOpenURL(url) {
+                    UIApplication.shared.open(url)
+                } else if let src = store.latestRelease?.altstoreSourceUrl {
+                    UIPasteboard.general.string = src
+                    store.showToast("Copied source URL")
+                }
+            } label: {
+                Label("Add / Update in AltStore", systemImage: "square.and.arrow.down")
+            }
+            .foregroundStyle(CremaTheme.copper)
+
+            Button {
                 if let urlStr = store.latestRelease?.sidestoreAddUrl, let url = URL(string: urlStr),
                    UIApplication.shared.canOpenURL(url) {
                     UIApplication.shared.open(url)
@@ -272,9 +282,8 @@ struct SettingsView: View {
                     store.showToast("Copied SideStore source URL")
                 }
             } label: {
-                Label("Add / Open Crema in SideStore", systemImage: "square.and.arrow.down")
+                Label("Open in SideStore", systemImage: "arrow.triangle.2.circlepath")
             }
-            .foregroundStyle(CremaTheme.copper)
 
             Button("Check for update") {
                 Task {

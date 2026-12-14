@@ -16,6 +16,66 @@ struct CremaCard<Content: View>: View {
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(CremaTheme.line, lineWidth: 1)
             )
+            .shadow(color: Color(red: 0.169, green: 0.106, blue: 0.071).opacity(0.055), radius: 14, x: 0, y: 6)
+    }
+}
+
+struct CremaPill: View {
+    enum Style { case cream, clay, olive, line }
+
+    let text: String
+    var style: Style = .cream
+
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(bg)
+            .foregroundStyle(fg)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(style == .line ? CremaTheme.line : .clear, lineWidth: 1)
+            )
+    }
+
+    private var bg: Color {
+        switch style {
+        case .cream: return CremaTheme.cream
+        case .clay: return CremaTheme.clayWash
+        case .olive: return CremaTheme.oliveWash
+        case .line: return .clear
+        }
+    }
+
+    private var fg: Color {
+        switch style {
+        case .cream, .line: return CremaTheme.inkSoft
+        case .clay: return CremaTheme.copper
+        case .olive: return CremaTheme.olive
+        }
+    }
+}
+
+struct EspressoRippleRings: View {
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(CremaTheme.espressoText.opacity(0.11), lineWidth: 1)
+                .frame(width: 280, height: 280)
+            Circle()
+                .stroke(CremaTheme.espressoText.opacity(0.14), lineWidth: 1)
+                .frame(width: 210, height: 210)
+            Circle()
+                .stroke(CremaTheme.heroClay.opacity(0.28), lineWidth: 1)
+                .frame(width: 144, height: 144)
+            Circle()
+                .fill(CremaTheme.heroClay.opacity(0.11))
+                .overlay(Circle().stroke(CremaTheme.heroClay.opacity(0.32), lineWidth: 1))
+                .frame(width: 82, height: 82)
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -80,7 +140,7 @@ struct StarRatingDisplay: View {
             ForEach(1...5, id: \.self) { n in
                 Image(systemName: n <= rating ? "star.fill" : "star")
                     .font(.system(size: size))
-                    .foregroundStyle(n <= rating ? CremaTheme.copper : CremaTheme.muted.opacity(0.35))
+                    .foregroundStyle(n <= rating ? CremaTheme.copper : CremaTheme.muted.opacity(0.32))
             }
         }
     }

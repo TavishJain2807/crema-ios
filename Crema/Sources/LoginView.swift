@@ -21,41 +21,40 @@ struct LoginView: View {
             CremaTheme.cream.ignoresSafeArea()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "cup.and.saucer.fill")
-                                .font(.system(size: 26))
-                                .foregroundStyle(CremaTheme.copper)
-                            Text("Crema")
-                                .font(.system(size: 36, weight: .semibold, design: .serif))
-                                .foregroundStyle(CremaTheme.ink)
-                        }
-                        Text("A quiet place to keep track of every shot, bag of beans, and cup worth remembering.")
-                            .font(.subheadline)
-                            .foregroundStyle(CremaTheme.muted)
-                    }
-                    .padding(.top, 20)
+                VStack(alignment: .leading, spacing: 20) {
+                    storyHeroCard
 
-                    Picker("", selection: $isRegister) {
-                        Text("Sign in").tag(false)
-                        Text("Create account").tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: isRegister) { _ in
-                        errorMessage = ""
-                        noticeMessage = ""
-                    }
+                    CremaCard(padding: 20) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(isRegister ? "Join the journal" : "Welcome back")
+                                    .font(.system(size: 26, weight: .medium, design: .serif))
+                                    .foregroundStyle(CremaTheme.ink)
+                                Text(isRegister ? "Create your account to track every cup." : "Sign in to your coffee log.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(CremaTheme.muted)
+                            }
 
-                    CremaCard(padding: 18) {
-                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(spacing: 24) {
+                                authTabButton("Sign in", active: !isRegister) {
+                                    withAnimation(.easeInOut(duration: 0.18)) { isRegister = false }
+                                }
+                                authTabButton("Request account", active: isRegister) {
+                                    withAnimation(.easeInOut(duration: 0.18)) { isRegister = true }
+                                }
+                                Spacer()
+                            }
+                            .overlay(alignment: .bottom) {
+                                Rectangle().fill(CremaTheme.line).frame(height: 1)
+                            }
+
                             if !noticeMessage.isEmpty {
                                 Text(noticeMessage)
                                     .font(.subheadline)
-                                    .foregroundStyle(CremaTheme.okGreen)
+                                    .foregroundStyle(CremaTheme.olive)
                                     .padding(12)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(CremaTheme.okGreen.opacity(0.1))
+                                    .background(CremaTheme.oliveWash)
                                     .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
 
@@ -70,41 +69,23 @@ struct LoginView: View {
                             }
 
                             if isRegister {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    Text("Name")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(CremaTheme.muted)
+                                labeledField("NAME") {
                                     TextField("Your name", text: $name)
                                         .textContentType(.name)
-                                        .padding(12)
-                                        .background(CremaTheme.cream)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
                                 }
                             }
 
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Email")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(CremaTheme.muted)
+                            labeledField("EMAIL") {
                                 TextField("you@example.com", text: $email)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                                     .keyboardType(.emailAddress)
                                     .textContentType(.emailAddress)
-                                    .padding(12)
-                                    .background(CremaTheme.cream)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
 
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text("Password")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(CremaTheme.muted)
+                            labeledField("PASSWORD") {
                                 SecureField(isRegister ? "At least 8 characters" : "Password", text: $password)
                                     .textContentType(isRegister ? .newPassword : .password)
-                                    .padding(12)
-                                    .background(CremaTheme.cream)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
                             }
 
                             Button {
@@ -116,7 +97,7 @@ struct LoginView: View {
                                         .fontWeight(.semibold)
                                 }
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 13)
+                                .padding(.vertical, 14)
                                 .background(CremaTheme.copper)
                                 .foregroundStyle(.white)
                                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -124,12 +105,14 @@ struct LoginView: View {
                             .disabled(isBusy)
 
                             if googleAvailable && !isRegister {
-                                HStack {
+                                HStack(spacing: 12) {
                                     Rectangle().fill(CremaTheme.line).frame(height: 1)
-                                    Text("or").font(.caption).foregroundStyle(CremaTheme.muted)
+                                    Text("OR")
+                                        .font(.caption2.weight(.semibold))
+                                        .tracking(1)
+                                        .foregroundStyle(CremaTheme.muted)
                                     Rectangle().fill(CremaTheme.line).frame(height: 1)
                                 }
-                                .padding(.vertical, 2)
 
                                 Button {
                                     Task { await signInWithGoogle() }
@@ -141,10 +124,14 @@ struct LoginView: View {
                                             .fontWeight(.medium)
                                     }
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .background(CremaTheme.creamDeep)
+                                    .padding(.vertical, 13)
+                                    .background(CremaTheme.cream)
                                     .foregroundStyle(CremaTheme.ink)
                                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(CremaTheme.line, lineWidth: 1)
+                                    )
                                 }
                                 .disabled(isBusy)
                             }
@@ -163,7 +150,8 @@ struct LoginView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .center)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
+                .padding(.top, 10)
                 .padding(.bottom, 32)
             }
         }
@@ -172,6 +160,86 @@ struct LoginView: View {
         }
         .sheet(isPresented: $showServerSheet) {
             ServerConfigSheet()
+        }
+    }
+
+    private var storyHeroCard: some View {
+        ZStack(alignment: .topTrailing) {
+            EspressoRippleRings()
+                .offset(x: 90, y: -90)
+
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "cup.and.saucer.fill")
+                        .font(.title2)
+                        .foregroundStyle(CremaTheme.heroClay)
+                    Text("Crema")
+                        .font(.system(size: 26, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.espressoText)
+                }
+
+                (Text("A quiet place for ")
+                    + Text("every shot").italic().foregroundColor(CremaTheme.heroClay)
+                    + Text(" worth remembering."))
+                    .font(.system(size: 28, weight: .regular, design: .serif))
+                    .foregroundStyle(CremaTheme.espressoText)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    storyBullet("Dose, yield, grind & live dial-in coaching")
+                    storyBullet("Bean cellar with remaining shots & roast age")
+                    storyBullet("Home Assistant & instant NFC tag shortcuts")
+                }
+                .padding(.top, 4)
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(CremaTheme.espressoHero)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func storyBullet(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(CremaTheme.heroClay)
+                .frame(width: 6, height: 6)
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(CremaTheme.espressoText.opacity(0.78))
+        }
+    }
+
+    private func authTabButton(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            errorMessage = ""
+            noticeMessage = ""
+            action()
+        } label: {
+            VStack(spacing: 10) {
+                Text(title)
+                    .font(.subheadline.weight(active ? .semibold : .regular))
+                    .foregroundStyle(active ? CremaTheme.ink : CremaTheme.muted)
+                Rectangle()
+                    .fill(active ? CremaTheme.copper : .clear)
+                    .frame(height: 2)
+            }
+        }
+    }
+
+    private func labeledField<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(.system(size: 11, weight: .semibold))
+                .tracking(0.8)
+                .foregroundStyle(CremaTheme.muted)
+            content()
+                .padding(12)
+                .background(CremaTheme.cream)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(CremaTheme.line, lineWidth: 1)
+                )
         }
     }
 

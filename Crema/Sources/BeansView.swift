@@ -66,8 +66,13 @@ struct BeansView: View {
                     await store.refreshSilently()
                 }
             }
-            .navigationTitle("Beans")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Bean cellar")
+                        .font(.system(size: 19, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.ink)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAddSheet = true
