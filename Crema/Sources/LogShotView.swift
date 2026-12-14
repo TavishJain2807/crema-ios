@@ -197,9 +197,7 @@ struct LogShotView: View {
             }
             .sheet(isPresented: $showAddBeanSheet) {
                 BeanEditorSheet { created in
-                    await MainActor.run {
-                        self.selectedBeanId = created.id
-                    }
+                    self.selectedBeanId = created.id
                 }
             }
         }
