@@ -17,7 +17,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.1.2</string>
+	<string>1.1.3</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -32,7 +32,7 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>4</string>
+	<string>5</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>sidestore</string>
@@ -51,6 +51,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Capture photos of your espresso extractions, latte art, or coffee bags.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save rendered Crema shot and monthly recap cards to your Photos library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Attach photos from your library to espresso and cafe shots.</string>
 	<key>UIApplicationSceneManifest</key>

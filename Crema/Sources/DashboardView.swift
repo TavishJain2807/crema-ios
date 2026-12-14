@@ -3,6 +3,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @EnvironmentObject private var store: CremaStore
+    @State private var showRecap = false
 
     private var stats: CremaStats? { store.stats }
     private var lastShot: Shot? { store.shots.first }
@@ -58,18 +59,32 @@ struct DashboardView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        store.openLog(prefill: LogPrefill())
-                    } label: {
-                        Label("Log a shot", systemImage: "plus")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(CremaTheme.copper)
-                            .foregroundStyle(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 9))
+                    HStack(spacing: 12) {
+                        if !store.shots.isEmpty {
+                            Button {
+                                showRecap = true
+                            } label: {
+                                Image(systemName: "sparkles.rectangle.stack")
+                                    .foregroundStyle(CremaTheme.copper)
+                            }
+                            .accessibilityLabel("Month in review")
+                        }
+                        Button {
+                            store.openLog(prefill: LogPrefill())
+                        } label: {
+                            Label("Log a shot", systemImage: "plus")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(CremaTheme.copper)
+                                .foregroundStyle(.white)
+                                .clipShape(RoundedRectangle(cornerRadius: 9))
+                        }
                     }
                 }
+            }
+            .sheet(isPresented: $showRecap) {
+                MonthRecapSheet()
             }
         }
     }

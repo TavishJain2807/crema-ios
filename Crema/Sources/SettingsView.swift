@@ -29,6 +29,7 @@ struct SettingsView: View {
 
     // Sheets & confirmations
     @State private var showNFCWriter = false
+    @State private var showRecap = false
     @State private var showRatioCalc = false
     @State private var showPasswordSheet = false
     @State private var showServerSheet = false
@@ -67,6 +68,9 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showNFCWriter) {
                 NFCWriterSheet()
+            }
+            .sheet(isPresented: $showRecap) {
+                MonthRecapSheet()
             }
             .sheet(isPresented: $showRatioCalc) {
                 RatioCalculatorSheet()
@@ -156,6 +160,13 @@ struct SettingsView: View {
 
     private var toolsSection: some View {
         Section("Tools") {
+            Button {
+                showRecap = true
+            } label: {
+                Label("Month in Review (Share Card)", systemImage: "sparkles.rectangle.stack")
+            }
+            .foregroundStyle(CremaTheme.copper)
+
             Button {
                 showRatioCalc = true
             } label: {

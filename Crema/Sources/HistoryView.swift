@@ -212,6 +212,7 @@ struct ShotDetailView: View {
 
     @State var shot: Shot
     @State private var showEdit = false
+    @State private var showShare = false
     @State private var confirmDelete = false
 
     var body: some View {
@@ -331,18 +332,32 @@ struct ShotDetailView: View {
                         }
                     }
 
-                    if !shot.isCafe {
+                    HStack(spacing: 10) {
                         Button {
-                            store.openLog(prefill: LogPrefill(fromShotId: shot.id))
-                            dismiss()
+                            showShare = true
                         } label: {
-                            Label("Brew again from this recipe", systemImage: "arrow.triangle.2.circlepath")
+                            Label("Share card", systemImage: "square.and.arrow.up")
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 14)
-                                .background(CremaTheme.copper)
-                                .foregroundStyle(.white)
+                                .background(CremaTheme.creamDeep)
+                                .foregroundStyle(CremaTheme.ink)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))
+                        }
+
+                        if !shot.isCafe {
+                            Button {
+                                store.openLog(prefill: LogPrefill(fromShotId: shot.id))
+                                dismiss()
+                            } label: {
+                                Label("Brew again", systemImage: "arrow.triangle.2.circlepath")
+                                    .font(.headline)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(CremaTheme.copper)
+                                    .foregroundStyle(.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                            }
                         }
                     }
                 }
@@ -353,21 +368,38 @@ struct ShotDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
+                HStack(spacing: 12) {
                     Button {
-                        showEdit = true
+                        showShare = true
                     } label: {
-                        Label("Edit", systemImage: "pencil")
+                        Image(systemName: "square.and.arrow.up")
                     }
-                    Button(role: .destructive) {
-                        confirmDelete = true
+                    .accessibilityLabel("Share shot card")
+
+                    Menu {
+                        Button {
+                            showShare = true
+                        } label: {
+                            Label("Share card", systemImage: "square.and.arrow.up")
+                        }
+                        Button {
+                            showEdit = true
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
+                        }
+                        Button(role: .destructive) {
+                            confirmDelete = true
+                        } label: {
+                            Label("Delete shot", systemImage: "trash")
+                        }
                     } label: {
-                        Label("Delete shot", systemImage: "trash")
+                        Image(systemName: "ellipsis.circle")
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
                 }
             }
+        }
+        .sheet(isPresented: $showShare) {
+            ShotShareSheet(shot: shot)
         }
         .sheet(isPresented: $showEdit) {
             LogShotView(editingShot: shot) { updated in
