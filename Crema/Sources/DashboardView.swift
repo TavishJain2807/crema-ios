@@ -383,7 +383,8 @@ struct DashboardView: View {
     // MARK: - Website "Last Two Weeks" + "At a Glance"
 
     private func chartCard(stats: CremaStats) -> some View {
-        let todayKey = ISO8601DateFormatter.cremaTodayKey
+        let latestId = stats.series.last?.id
+        let maxCount = max(1, stats.series.map(\.count).max() ?? 1)
         return CremaCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
@@ -400,15 +401,35 @@ struct DashboardView: View {
                 }
 
                 Chart(stats.series) { point in
+                    let isLatest = point.id == latestId
                     BarMark(
                         x: .value("Day", dayNumber(point.date)),
-                        y: .value("Shots", point.count)
+                        y: .value("Shots", point.count),
+                        width: .ratio(0.62)
                     )
-                    .foregroundStyle(point.date == todayKey ? CremaTheme.copper : CremaTheme.creamDeep)
+                    .foregroundStyle(
+                        point.count == 0
+                            ? CremaTheme.line
+                            : (isLatest ? CremaTheme.copper : CremaTheme.copper.opacity(0.45))
+                    )
                     .cornerRadius(4)
                 }
+                .chartYScale(domain: 0...maxCount)
+                .chartXAxis {
+                    AxisMarks(values: .automatic) { val in
+                        AxisValueLabel()
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundStyle(CremaTheme.muted)
+                    }
+                }
                 .chartYAxis {
-                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3))
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) {
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.6))
+                            .foregroundStyle(CremaTheme.line)
+                        AxisValueLabel()
+                            .font(.caption2)
+                            .foregroundStyle(CremaTheme.muted)
+                    }
                 }
                 .frame(height: 132)
             }
