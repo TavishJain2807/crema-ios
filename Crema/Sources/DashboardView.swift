@@ -213,42 +213,48 @@ struct DashboardView: View {
         let cafeStr = stats.cafeShots > 0
             ? " · \(stats.cafeShots) café \(stats.cafeShots == 1 ? "visit" : "visits")"
             : ""
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            statTile(
-                label: "SHOTS LOGGED",
-                value: "\(stats.totalShots)",
-                suffix: nil,
-                meta: "\(stats.weekShots) in the last seven days\(cafeStr)"
-            )
-            statTile(
-                label: "AVERAGE SCORE",
-                value: stats.avgRating != nil ? String(format: "%.1f", stats.avgRating!) : "—",
-                suffix: stats.avgRating != nil ? "/ 5" : nil,
-                meta: stats.avgRating != nil ? "across your rated shots" : "rate a shot to see this"
-            )
-            statTile(
-                label: "BEANS IN THE CELLAR",
-                value: "\(stats.beanCount)",
-                suffix: nil,
-                meta: stats.favoriteBean != nil ? "Most brewed: \(stats.favoriteBean!.name)" : "Add a bag to get started"
-            )
-            statTile(
-                label: "TYPICAL ESPRESSO",
-                value: stats.avgDose != nil ? "\(formatNum(stats.avgDose!))g" : "—",
-                suffix: nil,
-                meta: stats.avgYield != nil
-                    ? "→ \(formatNum(stats.avgYield!))g" + (stats.avgTime != nil ? " · \(String(format: "%.1fs", stats.avgTime!))" : "")
-                    : "dose and yield appear here"
-            )
+        return Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {
+            GridRow {
+                statTile(
+                    label: "SHOTS LOGGED",
+                    value: "\(stats.totalShots)",
+                    suffix: nil,
+                    meta: "\(stats.weekShots) in the last seven days\(cafeStr)"
+                )
+                statTile(
+                    label: "AVERAGE SCORE",
+                    value: stats.avgRating != nil ? String(format: "%.1f", stats.avgRating!) : "—",
+                    suffix: stats.avgRating != nil ? "/ 5" : nil,
+                    meta: stats.avgRating != nil ? "across your rated shots" : "rate a shot to see this"
+                )
+            }
+            GridRow {
+                statTile(
+                    label: "BEANS IN THE CELLAR",
+                    value: "\(stats.beanCount)",
+                    suffix: nil,
+                    meta: stats.favoriteBean != nil ? "Most brewed: \(stats.favoriteBean!.name)" : "Add a bag to get started"
+                )
+                statTile(
+                    label: "TYPICAL ESPRESSO",
+                    value: stats.avgDose != nil ? "\(formatNum(stats.avgDose!))g" : "—",
+                    suffix: nil,
+                    meta: stats.avgYield != nil
+                        ? "→ \(formatNum(stats.avgYield!))g" + (stats.avgTime != nil ? " · \(String(format: "%.1fs", stats.avgTime!))" : "")
+                        : "dose and yield appear here"
+                )
+            }
         }
     }
 
     private func statTile(label: String, value: String, suffix: String?, meta: String) -> some View {
-        CremaCard(padding: 16) {
+        CremaCard(padding: 16, stretchHeight: true) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(label)
                     .font(.system(size: 10.5, weight: .semibold))
-                    .tracking(0.9)
+                    .tracking(0.8)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
                     .foregroundStyle(CremaTheme.muted)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value)
@@ -261,12 +267,14 @@ struct DashboardView: View {
                             .foregroundStyle(CremaTheme.muted)
                     }
                 }
+                Spacer(minLength: 2)
                 Text(meta)
                     .font(.caption)
                     .foregroundStyle(CremaTheme.muted)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(minHeight: 92, alignment: .topLeading)
         }
     }
 

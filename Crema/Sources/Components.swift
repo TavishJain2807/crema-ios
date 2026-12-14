@@ -4,12 +4,13 @@ import UIKit
 
 struct CremaCard<Content: View>: View {
     var padding: CGFloat = 16
+    var stretchHeight: Bool = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         content()
             .padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: stretchHeight ? .infinity : nil, alignment: .topLeading)
             .background(CremaTheme.paper)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
