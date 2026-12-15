@@ -47,9 +47,13 @@ struct ShotShareCardView: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(ShareCardPalette.wash)
                     if let photo {
-                        Image(uiImage: photo)
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
+                        Color.clear
+                            .overlay(
+                                Image(uiImage: photo)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                            )
+                            .clipped()
                     } else {
                         ZStack {
                             ForEach([140.0, 240.0, 340.0, 440.0], id: \.self) { size in

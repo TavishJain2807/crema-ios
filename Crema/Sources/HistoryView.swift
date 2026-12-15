@@ -399,6 +399,8 @@ struct ShotDetailView: View {
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
+                    .accessibilityLabel("Shot actions")
+                    .accessibilityIdentifier("detail_menu_button")
                 }
             }
         }

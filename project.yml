@@ -17,8 +17,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.tavishj.crema
         INFOPLIST_FILE: Crema/Info.plist
         CODE_SIGN_ENTITLEMENTS: Crema/Crema.entitlements
-        MARKETING_VERSION: "1.1.4"
-        CURRENT_PROJECT_VERSION: "6"
+        MARKETING_VERSION: "1.1.5"
+        CURRENT_PROJECT_VERSION: "7"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -26,6 +26,23 @@ targets:
         GENERATE_INFOPLIST_FILE: "NO"
         SUPPORTS_MACCATALYST: "NO"
         CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+
+  CremaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: CremaUITests
+    dependencies:
+      - target: Crema
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tavishj.crema.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+        SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""

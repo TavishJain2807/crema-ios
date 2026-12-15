@@ -94,9 +94,14 @@ struct CremaRemoteImage: View {
     var body: some View {
         Group {
             if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .aspectRatio(contentMode: contentMode)
+                Color.clear
+                    .overlay(
+                        Image(uiImage: image)
+                            .resizable()
+                            .aspectRatio(contentMode: contentMode)
+                    )
+                    .clipped()
+                    .allowsHitTesting(false)
             } else if failed {
                 ZStack {
                     CremaTheme.creamDeep
@@ -111,6 +116,8 @@ struct CremaRemoteImage: View {
                 }
             }
         }
+        .clipped()
+        .contentShape(Rectangle())
         .task(id: relativePath) {
             let key = NSString(string: relativePath)
             if let cached = CremaImageCache.shared.object(forKey: key) {

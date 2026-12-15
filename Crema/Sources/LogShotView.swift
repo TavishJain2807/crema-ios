@@ -625,6 +625,7 @@ struct LogShotView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                             .contentShape(Rectangle())
                         }
+                        .accessibilityIdentifier("milk_type_picker")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -640,6 +641,7 @@ struct LogShotView: View {
                             .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
                             .background(CremaTheme.cream)
                             .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .accessibilityIdentifier("milk_volume_field")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -656,12 +658,17 @@ struct LogShotView: View {
 
                 if let pickedImage {
                     ZStack(alignment: .topTrailing) {
-                        Image(uiImage: pickedImage)
-                            .resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .frame(height: 190)
+                        Color.clear
+                            .overlay(
+                                Image(uiImage: pickedImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                            )
                             .frame(maxWidth: .infinity)
+                            .frame(height: 190)
+                            .clipped()
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .allowsHitTesting(false)
                         Button {
                             self.pickedImage = nil
                             self.pickedPhotoItem = nil
@@ -675,9 +682,11 @@ struct LogShotView: View {
                 } else if let existing = editingShot?.photo, !removeExistingPhoto {
                     ZStack(alignment: .topTrailing) {
                         CremaRemoteImage(relativePath: existing.url)
-                            .frame(height: 190)
                             .frame(maxWidth: .infinity)
+                            .frame(height: 190)
+                            .clipped()
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .allowsHitTesting(false)
                         Button {
                             self.removeExistingPhoto = true
                         } label: {
