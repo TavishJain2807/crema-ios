@@ -30,6 +30,8 @@ struct LogShotView: View {
     // Milk
     @State private var milkType = ""
     @State private var milkVolumeText = ""
+    @State private var showMilkForOtherMethod = false
+    @FocusState private var keyboardFocused: Bool
 
     // Cafe fields
     @State private var cafeName = ""
@@ -71,9 +73,22 @@ struct LogShotView: View {
     @State private var showNFCWriter = false
     @State private var hasAppliedInitial = false
 
-    private var doseVal: Double? { Double(doseText.replacingOccurrences(of: ",", with: ".")) }
-    private var yieldVal: Double? { Double(yieldText.replacingOccurrences(of: ",", with: ".")) }
-    private var timeVal: Double? { Double(timeText.replacingOccurrences(of: ",", with: ".")) }
+    private var doseVal: Double? { parseDecimal(doseText) }
+    private var yieldVal: Double? { parseDecimal(yieldText) }
+    private var timeVal: Double? { parseDecimal(timeText) }
+
+    private func parseDecimal(_ raw: String) -> Double? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return Double(trimmed.replacingOccurrences(of: ",", with: "."))
+    }
+
+    private var showsMilkCard: Bool {
+        CremaDomain.milkMethods.contains(method)
+            || showMilkForOtherMethod
+            || !milkType.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            || !milkVolumeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     private var liveDialInNotes: [CremaDomain.DialInNote] {
         CremaDomain.dialInNotes(dose: doseVal, yield: yieldVal, time: timeVal, method: method, styleId: activeStyleId)
@@ -126,9 +141,12 @@ struct LogShotView: View {
                         if !isCafe {
                             recipeCard
                             dialInCoachCard
-                            if CremaDomain.milkMethods.contains(method) {
-                                milkCard
-                            }
+                        }
+
+                        if showsMilkCard {
+                            milkCard
+                        } else {
+                            addMilkButton
                         }
 
                         photoCard
@@ -173,6 +191,14 @@ struct LogShotView: View {
                         .font(.subheadline)
                         .foregroundStyle(CremaTheme.muted)
                     }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        keyboardFocused = false
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(CremaTheme.copper)
                 }
             }
             .onAppear {
@@ -345,6 +371,13 @@ struct LogShotView: View {
                             let on = method == m
                             Button {
                                 method = m
+                                if editingShot == nil && CremaDomain.milkMethods.contains(m)
+                                    && milkType.isEmpty && milkVolumeText.isEmpty {
+                                    let prefs = store.user?.preferences
+                                    let previous = store.shots.first(where: { !$0.isCafe })
+                                    milkType = prefs?.milkType ?? previous?.milkType ?? ""
+                                    milkVolumeText = (prefs?.milkVolumeMl ?? previous?.milkVolumeMl).map(formatInput) ?? ""
+                                }
                             } label: {
                                 Text(m.capitalized)
                                     .font(.caption.weight(.semibold))
@@ -510,29 +543,105 @@ struct LogShotView: View {
         }
     }
 
+    private var addMilkButton: some View {
+        Button {
+            showMilkForOtherMethod = true
+            if editingShot == nil && milkType.isEmpty && milkVolumeText.isEmpty {
+                let prefs = store.user?.preferences
+                let previous = store.shots.first(where: { !$0.isCafe })
+                milkType = prefs?.milkType ?? previous?.milkType ?? ""
+                milkVolumeText = (prefs?.milkVolumeMl ?? previous?.milkVolumeMl).map(formatInput) ?? ""
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus.circle")
+                    .foregroundStyle(CremaTheme.copper)
+                Text("Add milk (type & volume)")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(CremaTheme.ink)
+                Spacer()
+            }
+            .padding(14)
+            .background(CremaTheme.paper)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(CremaTheme.line, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
     private var milkCard: some View {
         CremaCard {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Milk")
-                    .font(.headline)
-                    .foregroundStyle(CremaTheme.ink)
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text("Milk")
+                        .font(.headline)
+                        .foregroundStyle(CremaTheme.ink)
+                    Spacer()
+                    if !milkType.isEmpty || !milkVolumeText.isEmpty || showMilkForOtherMethod {
+                        Button("Clear") {
+                            milkType = ""
+                            milkVolumeText = ""
+                            showMilkForOtherMethod = false
+                            keyboardFocused = false
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(CremaTheme.muted)
+                    }
+                }
+
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Milk type")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(CremaTheme.muted)
-                        Picker("Milk", selection: $milkType) {
+                        Menu {
                             ForEach(CremaDomain.milkTypes, id: \.self) { m in
-                                Text(m.isEmpty ? "Not specified" : m).tag(m)
+                                Button {
+                                    milkType = m
+                                } label: {
+                                    if milkType == m {
+                                        Label(m.isEmpty ? "Not specified" : m, systemImage: "checkmark")
+                                    } else {
+                                        Text(m.isEmpty ? "Not specified" : m)
+                                    }
+                                }
                             }
+                        } label: {
+                            HStack {
+                                Text(milkType.isEmpty ? "Not specified" : milkType)
+                                    .foregroundStyle(milkType.isEmpty ? CremaTheme.muted : CremaTheme.ink)
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.caption)
+                                    .foregroundStyle(CremaTheme.muted)
+                            }
+                            .padding(10)
+                            .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                            .background(CremaTheme.cream)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                            .contentShape(Rectangle())
                         }
-                        .pickerStyle(.menu)
-                        .padding(6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(CremaTheme.cream)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
-                    numericField("Volume (ml)", placeholder: "140", text: $milkVolumeText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Volume (ml)")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(CremaTheme.muted)
+                        TextField("140", text: $milkVolumeText)
+                            .keyboardType(.decimalPad)
+                            .monospacedDigit()
+                            .focused($keyboardFocused)
+                            .padding(10)
+                            .frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
+                            .background(CremaTheme.cream)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -737,6 +846,7 @@ struct LogShotView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(CremaTheme.muted)
             TextField(placeholder, text: text)
+                .focused($keyboardFocused)
                 .padding(10)
                 .background(CremaTheme.cream)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -751,6 +861,7 @@ struct LogShotView: View {
             TextField(placeholder, text: text)
                 .keyboardType(.decimalPad)
                 .monospacedDigit()
+                .focused($keyboardFocused)
                 .padding(10)
                 .background(CremaTheme.cream)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
@@ -896,6 +1007,7 @@ struct LogShotView: View {
         eyText = shot.ey.map(formatInput) ?? ""
         milkType = shot.milkType
         milkVolumeText = shot.milkVolumeMl.map(formatInput) ?? ""
+        showMilkForOtherMethod = !shot.milkType.isEmpty || shot.milkVolumeMl != nil
         cafeName = shot.cafeName
         drinkName = shot.drinkName
         rating = shot.rating ?? 0
@@ -942,8 +1054,14 @@ struct LogShotView: View {
         tdsText = ""
         eyText = ""
 
-        milkType = sourceShot?.milkType ?? prefs?.milkType ?? previous?.milkType ?? ""
-        milkVolumeText = (sourceShot?.milkVolumeMl ?? previous?.milkVolumeMl).map(formatInput) ?? ""
+        if CremaDomain.milkMethods.contains(method) || sourceShot != nil {
+            milkType = sourceShot?.milkType ?? prefs?.milkType ?? previous?.milkType ?? ""
+            milkVolumeText = (sourceShot?.milkVolumeMl ?? prefs?.milkVolumeMl ?? previous?.milkVolumeMl).map(formatInput) ?? ""
+        } else {
+            milkType = ""
+            milkVolumeText = ""
+        }
+        showMilkForOtherMethod = false
         cafeName = ""
         drinkName = ""
 
@@ -1003,23 +1121,33 @@ struct LogShotView: View {
         if isCafe {
             payload["cafe_name"] = cafeName
             payload["drink_name"] = drinkName
+            if showsMilkCard {
+                payload["milk_type"] = milkType.trimmingCharacters(in: .whitespacesAndNewlines)
+                payload["milk_volume_ml"] = parseDecimal(milkVolumeText) ?? NSNull()
+            } else {
+                payload["milk_type"] = ""
+                payload["milk_volume_ml"] = NSNull()
+            }
         } else {
             payload["bean_id"] = selectedBeanId ?? NSNull()
             payload["dose_g"] = doseVal ?? NSNull()
             payload["yield_g"] = yieldVal ?? NSNull()
             payload["time_s"] = timeVal ?? NSNull()
             payload["grind"] = grindText
-            payload["temp_c"] = Double(tempText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
-            payload["pressure_bar"] = Double(pressureText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
-            payload["preinfusion_s"] = Double(preinfusionText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
-            payload["tds"] = Double(tdsText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
-            payload["ey"] = Double(eyText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
+            payload["temp_c"] = parseDecimal(tempText) ?? NSNull()
+            payload["pressure_bar"] = parseDecimal(pressureText) ?? NSNull()
+            payload["preinfusion_s"] = parseDecimal(preinfusionText) ?? NSNull()
+            payload["tds"] = parseDecimal(tdsText) ?? NSNull()
+            payload["ey"] = parseDecimal(eyText) ?? NSNull()
             payload["machine"] = machine
             payload["grinder"] = grinder
             payload["basket"] = basket
-            if CremaDomain.milkMethods.contains(method) {
-                payload["milk_type"] = milkType
-                payload["milk_volume_ml"] = Double(milkVolumeText.replacingOccurrences(of: ",", with: ".")) ?? NSNull()
+            if showsMilkCard {
+                payload["milk_type"] = milkType.trimmingCharacters(in: .whitespacesAndNewlines)
+                payload["milk_volume_ml"] = parseDecimal(milkVolumeText) ?? NSNull()
+            } else {
+                payload["milk_type"] = ""
+                payload["milk_volume_ml"] = NSNull()
             }
         }
 

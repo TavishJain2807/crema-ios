@@ -12,6 +12,8 @@ struct SettingsView: View {
     @State private var prefDose = ""
     @State private var prefYield = ""
     @State private var prefTemp = ""
+    @State private var prefMilkType = ""
+    @State private var prefMilkVolume = ""
     @State private var prefStyle = ""
 
     // Home Assistant read-only token
@@ -184,6 +186,12 @@ struct SettingsView: View {
             TextField("Default dose (g)", text: $prefDose).keyboardType(.decimalPad)
             TextField("Default yield (g)", text: $prefYield).keyboardType(.decimalPad)
             TextField("Default temperature (°C)", text: $prefTemp).keyboardType(.decimalPad)
+            Picker("Default milk", selection: $prefMilkType) {
+                ForEach(CremaDomain.milkTypes, id: \.self) { m in
+                    Text(m.isEmpty ? "Not specified" : m).tag(m)
+                }
+            }
+            TextField("Default milk volume (ml)", text: $prefMilkVolume).keyboardType(.decimalPad)
             Picker("Espresso style", selection: $prefStyle) {
                 Text("None").tag("")
                 ForEach(CremaDomain.espressoStyles) { st in
@@ -405,7 +413,17 @@ struct SettingsView: View {
         prefDose = p?.doseG.map { "\($0)" } ?? ""
         prefYield = p?.yieldG.map { "\($0)" } ?? ""
         prefTemp = p?.tempC.map { "\($0)" } ?? ""
+        prefMilkType = p?.milkType ?? ""
+        prefMilkVolume = p?.milkVolumeMl.map {
+            $0.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int($0))" : String(format: "%.1f", $0)
+        } ?? ""
         prefStyle = p?.espressoStyle ?? ""
+    }
+
+    private func parsePrefDecimal(_ raw: String) -> Double? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return Double(trimmed.replacingOccurrences(of: ",", with: "."))
     }
 
     private func loadExtras() async {
@@ -420,9 +438,11 @@ struct SettingsView: View {
             "machine": prefMachine,
             "grinder": prefGrinder,
             "basket": prefBasket,
-            "dose_g": Double(prefDose.replacingOccurrences(of: ",", with: ".")) ?? NSNull(),
-            "yield_g": Double(prefYield.replacingOccurrences(of: ",", with: ".")) ?? NSNull(),
-            "temp_c": Double(prefTemp.replacingOccurrences(of: ",", with: ".")) ?? NSNull(),
+            "dose_g": parsePrefDecimal(prefDose) ?? NSNull(),
+            "yield_g": parsePrefDecimal(prefYield) ?? NSNull(),
+            "temp_c": parsePrefDecimal(prefTemp) ?? NSNull(),
+            "milk_type": prefMilkType,
+            "milk_volume_ml": parsePrefDecimal(prefMilkVolume) ?? NSNull(),
             "espresso_style": prefStyle,
         ]
         do {

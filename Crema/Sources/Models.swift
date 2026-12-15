@@ -10,6 +10,7 @@ struct UserPreferences: Codable, Equatable {
     var yieldG: Double?
     var tempC: Double?
     var milkType: String?
+    var milkVolumeMl: Double?
     var espressoStyle: String?
 
     enum CodingKeys: String, CodingKey {
@@ -18,6 +19,7 @@ struct UserPreferences: Codable, Equatable {
         case yieldG = "yield_g"
         case tempC = "temp_c"
         case milkType = "milk_type"
+        case milkVolumeMl = "milk_volume_ml"
         case espressoStyle = "espresso_style"
     }
 }

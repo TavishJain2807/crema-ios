@@ -282,6 +282,10 @@ struct ShotDetailView: View {
                                 }
                             }
                         }
+                    } else if let milkText = milkSummaryText {
+                        CremaCard {
+                            metricCell("MILK", milkText)
+                        }
                     }
 
                     if hasBalance {
@@ -419,15 +423,52 @@ struct ShotDetailView: View {
         }
     }
 
+    private var milkSummaryText: String? {
+        let type = shot.milkType.trimmingCharacters(in: .whitespacesAndNewlines)
+        let vol = shot.milkVolumeMl.map { "\(formatMetricNum($0)) ml" }
+        if !type.isEmpty, let vol { return "\(type) · \(vol)" }
+        if !type.isEmpty { return type }
+        return vol
+    }
+
+    private func formatMetricNum(_ v: Double) -> String {
+        v.truncatingRemainder(dividingBy: 1) == 0 ? "\(Int(v))" : String(format: "%.1f", v)
+    }
+
+    private var extraMetricPairs: [(String, String)] {
+        var pairs: [(String, String)] = []
+        if let milk = milkSummaryText { pairs.append(("MILK", milk)) }
+        if let t = shot.tempC { pairs.append(("TEMP", "\(formatMetricNum(t)) °C")) }
+        if let p = shot.pressureBar { pairs.append(("PRESSURE", "\(formatMetricNum(p)) bar")) }
+        if let pi = shot.preinfusionS { pairs.append(("PRE-INFUSION", "\(formatMetricNum(pi))s")) }
+        if let tds = shot.tds { pairs.append(("TDS", String(format: "%.2f%%", tds))) }
+        if let ey = shot.ey { pairs.append(("EXTRACTION", String(format: "%.1f%%", ey))) }
+        if !shot.machine.isEmpty { pairs.append(("MACHINE", shot.machine)) }
+        if !shot.grinder.isEmpty { pairs.append(("GRINDER", shot.grinder)) }
+        if !shot.basket.isEmpty { pairs.append(("BASKET", shot.basket)) }
+        return pairs
+    }
+
     private var metricsCard: some View {
         CremaCard {
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                metricCell("DOSE", shot.doseG.map { String(format: "%.1fg", $0) } ?? "—")
-                metricCell("YIELD", shot.yieldG.map { String(format: "%.1fg", $0) } ?? "—")
-                metricCell("TIME", shot.timeS.map { String(format: "%.1fs", $0) } ?? "—")
-                metricCell("RATIO", shot.ratioText ?? "—")
-                metricCell("GRIND", shot.grind.isEmpty ? "—" : shot.grind)
-                metricCell("FLOW", shot.flowRate.map { String(format: "%.1f g/s", $0) } ?? "—")
+            VStack(alignment: .leading, spacing: 12) {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                    metricCell("DOSE", shot.doseG.map { String(format: "%.1fg", $0) } ?? "—")
+                    metricCell("YIELD", shot.yieldG.map { String(format: "%.1fg", $0) } ?? "—")
+                    metricCell("TIME", shot.timeS.map { String(format: "%.1fs", $0) } ?? "—")
+                    metricCell("RATIO", shot.ratioText ?? "—")
+                    metricCell("GRIND", shot.grind.isEmpty ? "—" : shot.grind)
+                    metricCell("FLOW", shot.flowRate.map { String(format: "%.1f g/s", $0) } ?? "—")
+                }
+
+                if !extraMetricPairs.isEmpty {
+                    Divider().overlay(CremaTheme.line)
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        ForEach(extraMetricPairs, id: \.0) { item in
+                            metricCell(item.0, item.1)
+                        }
+                    }
+                }
             }
         }
     }
