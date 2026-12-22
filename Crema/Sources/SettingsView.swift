@@ -50,6 +50,7 @@ struct SettingsView: View {
                     homeAssistantSection
                     appUpdatesSection
                     if store.user?.admin == true {
+                        homelabBarSection
                         adminSection
                     }
                     accountSection
@@ -309,6 +310,23 @@ struct SettingsView: View {
                     await store.checkForUpdate()
                     store.showToast(store.hasNewerRelease ? "Update available!" : "You're on the latest build")
                 }
+            }
+        }
+    }
+
+    private var homelabBarSection: some View {
+        Section("Homelab Bar") {
+            NavigationLink {
+                CoffeeBarView()
+            } label: {
+                Label("Coffee Bar & Guest PIN", systemImage: "cup.and.saucer")
+                    .foregroundStyle(CremaTheme.ink)
+            }
+            if let barURL = URL(string: "https://homebar.tavishj.site") {
+                Link(destination: barURL) {
+                    Label("Open live bar (homebar.tavishj.site)", systemImage: "safari")
+                }
+                .foregroundStyle(CremaTheme.copper)
             }
         }
     }

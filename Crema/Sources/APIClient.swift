@@ -216,6 +216,20 @@ final class CremaAPIClient {
         _ = try await performRaw(req)
     }
 
+    // MARK: - Homelab Coffee Bar
+
+    func fetchCoffeeBar() async throws -> CoffeeBarState {
+        let req = try makeRequest(path: "/api/admin/coffee-bar")
+        return try await perform(req, as: CoffeeBarState.self)
+    }
+
+    func updateCoffeeBar(_ body: [String: Any]) async throws -> CoffeeBarState {
+        let req = try makeRequest(path: "/api/admin/coffee-bar", method: "POST", jsonBody: body)
+        let res = try await perform(req, as: CoffeeBarPostResponse.self)
+        if let st = res.state { return st }
+        return try await fetchCoffeeBar()
+    }
+
     // MARK: - Beans
 
     func fetchBeans() async throws -> [Bean] {

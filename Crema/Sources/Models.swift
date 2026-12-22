@@ -527,3 +527,52 @@ extension ISO8601DateFormatter {
         return nil
     }
 }
+
+// MARK: - Homelab Coffee Bar
+
+struct CoffeeBarDrink: Codable, Identifiable {
+    var id: String
+    var name: String
+    var desc: String?
+    var tag: String?
+    var enabled: Bool?
+}
+
+struct CoffeeBarAdminSettings: Codable {
+    var barTitle: String?
+    var barSubtitle: String?
+    var guestPin: String?
+    var pinEnabled: Bool?
+    var boardLocked: Bool?
+    var showDialIn: Bool?
+    var showRemaining: Bool?
+    var allDrinks: [CoffeeBarDrink]?
+    var milks: [String]?
+}
+
+struct CoffeeBarOrder: Codable, Identifiable {
+    var id: Int
+    var guestName: String?
+    var beanName: String?
+    var drinkName: String?
+    var milk: String?
+    var status: String?
+}
+
+struct CoffeeBarRating: Codable, Identifiable {
+    var id: Int
+    var guestName: String?
+    var beanName: String?
+    var rating: Int?
+}
+
+struct CoffeeBarState: Codable {
+    var adminSettings: CoffeeBarAdminSettings?
+    var orders: [CoffeeBarOrder]?
+    var ratings: [CoffeeBarRating]?
+}
+
+struct CoffeeBarPostResponse: Codable {
+    var ok: Bool?
+    var state: CoffeeBarState?
+}
