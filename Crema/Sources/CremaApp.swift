@@ -3,15 +3,26 @@ import SwiftUI
 @main
 struct CremaApp: App {
     @StateObject private var store = CremaStore()
+    @AppStorage("crema.appearance") private var appearanceMode = "system"
+
+    private var preferredScheme: ColorScheme? {
+        switch appearanceMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("--uitest-detail") {
                 UITestDetailHost()
+                    .preferredColorScheme(preferredScheme)
             } else {
                 ContentView()
                     .environmentObject(store)
+                    .preferredColorScheme(preferredScheme)
                     .onOpenURL { url in
                         store.handleIncomingURL(url)
                     }
@@ -19,6 +30,7 @@ struct CremaApp: App {
             #else
             ContentView()
                 .environmentObject(store)
+                .preferredColorScheme(preferredScheme)
                 .onOpenURL { url in
                     store.handleIncomingURL(url)
                 }

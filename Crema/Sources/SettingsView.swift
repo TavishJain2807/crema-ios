@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: CremaStore
     @ObservedObject private var settings = AppSettings.shared
+    @AppStorage("crema.appearance") private var appearanceMode = "system"
 
     // Profile & defaults
     @State private var nameText = ""
@@ -42,20 +43,25 @@ struct SettingsView: View {
             ZStack {
                 CremaTheme.cream.ignoresSafeArea()
 
-                Form {
-                    profileSection
-                    nfcSection
-                    toolsSection
-                    defaultsSection
-                    homeAssistantSection
-                    appUpdatesSection
-                    if store.user?.admin == true {
-                        homelabBarSection
-                        adminSection
+                ScrollView {
+                    VStack(spacing: 16) {
+                        profileHeroCard
+                        appearanceCard
+                        if store.user?.admin == true {
+                            homelabBarCard
+                        }
+                        defaultsCard
+                        toolsAndNfcCard
+                        homeAssistantCard
+                        if store.user?.admin == true {
+                            adminCard
+                        }
+                        appUpdatesCard
+                        accountCard
                     }
-                    accountSection
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
                 }
-                .scrollContentBackground(.hidden)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,311 +101,470 @@ struct SettingsView: View {
         }
     }
 
-    private var profileSection: some View {
-        Section("Profile") {
-            TextField("Display name", text: $nameText)
-            if let email = store.user?.email {
-                HStack {
-                    Text("Email")
+    private var profileHeroCard: some View {
+        ZStack(alignment: .topTrailing) {
+            EspressoRippleRings()
+                .offset(x: 95, y: -95)
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 14) {
+                    let initial = String((store.user?.name.first ?? "T")).uppercased()
+                    ZStack {
+                        Circle()
+                            .fill(CremaTheme.heroClay.opacity(0.28))
+                            .frame(width: 52, height: 52)
+                        Text(initial)
+                            .font(.system(size: 22, weight: .semibold, design: .serif))
+                            .foregroundStyle(CremaTheme.espressoText)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Text(store.user?.name ?? "Barista")
+                                .font(.system(size: 22, weight: .semibold, design: .serif))
+                                .foregroundStyle(CremaTheme.espressoText)
+                            if store.user?.admin == true {
+                                Text("ADMIN")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .tracking(1.1)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(CremaTheme.heroClay.opacity(0.32))
+                                    .foregroundStyle(CremaTheme.espressoText)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                        if let email = store.user?.email {
+                            Text(email)
+                                .font(.caption)
+                                .foregroundStyle(CremaTheme.espressoText.opacity(0.7))
+                        }
+                    }
                     Spacer()
-                    Text(email).foregroundStyle(.secondary)
                 }
-            }
-            Button("Save name") {
-                Task {
-                    do {
-                        _ = try await CremaAPIClient.shared.updateName(nameText)
-                        await store.refreshSilently()
-                        store.showToast("Profile updated")
-                    } catch {
-                        store.showToast(error.localizedDescription, isError: true)
+
+                HStack(spacing: 10) {
+                    TextField("Display name", text: $nameText)
+                        .textFieldStyle(.plain)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(CremaTheme.espressoText.opacity(0.12))
+                        .foregroundStyle(CremaTheme.espressoText)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                    Button("Save") {
+                        Task {
+                            do {
+                                _ = try await CremaAPIClient.shared.updateName(nameText)
+                                await store.refreshSilently()
+                                store.showToast("Profile updated")
+                            } catch {
+                                store.showToast(error.localizedDescription, isError: true)
+                            }
+                        }
                     }
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 9)
+                    .background(CremaTheme.heroClay)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
             }
-            .foregroundStyle(CremaTheme.copper)
+            .padding(18)
+        }
+        .background(CremaTheme.espressoHero)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .shadow(color: Color.black.opacity(0.14), radius: 14, x: 0, y: 6)
+    }
+
+    private var appearanceCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                cardHeader("THEME", title: "Appearance")
+
+                Picker("Appearance", selection: $appearanceMode) {
+                    Label("System", systemImage: "circle.lefthalf.filled").tag("system")
+                    Label("Light", systemImage: "sun.max.fill").tag("light")
+                    Label("Dark", systemImage: "moon.fill").tag("dark")
+                }
+                .pickerStyle(.segmented)
+            }
         }
     }
 
-    private var nfcSection: some View {
-        Section {
-            Button {
-                showNFCWriter = true
-            } label: {
-                Label("Program NFC Sticker (Write In-App)", systemImage: "wave.3.right.circle.fill")
-                    .fontWeight(.semibold)
-            }
-            .foregroundStyle(CremaTheme.copper)
+    private var homelabBarCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    cardHeader("ADMIN", title: "Homelab Bar")
+                    Spacer()
+                    CremaPill(text: "homebar.tavishj.site", style: .clay)
+                }
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Quick Shortcut URL")
-                    .font(.caption.weight(.semibold))
+                Text("Manage your guest espresso menu, Guest PIN, available milks, and active drink queue.")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
-                Text(nfcNativeURL)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-            }
 
-            Button {
-                UIPasteboard.general.string = nfcNativeURL
-                store.hapticSuccess()
-                store.showToast("Copied \(nfcNativeURL)")
-            } label: {
-                Label("Copy crema:// Shortcut URL", systemImage: "doc.on.doc")
-            }
-
-            Button {
-                if let url = URL(string: "shortcuts://") {
-                    UIApplication.shared.open(url)
-                }
-            } label: {
-                Label("Open Apple Shortcuts", systemImage: "bolt.horizontal.circle")
-            }
-        } header: {
-            Text("NFC Tag Writer & Automation")
-        } footer: {
-            Text("Program blank NTAG tags directly inside Crema (requires paid Apple Developer CoreNFC entitlement) or copy crema://log into Apple Shortcuts → Automation → NFC for free Apple ID profiles.")
-        }
-    }
-
-    private var toolsSection: some View {
-        Section("Tools") {
-            Button {
-                showRecap = true
-            } label: {
-                Label("Month in Review (Share Card)", systemImage: "sparkles.rectangle.stack")
-            }
-            .foregroundStyle(CremaTheme.copper)
-
-            Button {
-                showRatioCalc = true
-            } label: {
-                Label("Brew Ratio Calculator", systemImage: "slider.horizontal.below.square.filled.and.square")
-            }
-            .foregroundStyle(CremaTheme.ink)
-        }
-    }
-
-    private var defaultsSection: some View {
-        Section("Recipe & Gear Defaults") {
-            TextField("Machine", text: $prefMachine)
-            TextField("Grinder", text: $prefGrinder)
-            TextField("Basket", text: $prefBasket)
-            TextField("Default dose (g)", text: $prefDose).keyboardType(.decimalPad)
-            TextField("Default yield (g)", text: $prefYield).keyboardType(.decimalPad)
-            TextField("Default temperature (°C)", text: $prefTemp).keyboardType(.decimalPad)
-            Picker("Default milk", selection: $prefMilkType) {
-                ForEach(CremaDomain.milkTypes, id: \.self) { m in
-                    Text(m.isEmpty ? "Not specified" : m).tag(m)
-                }
-            }
-            TextField("Default milk volume (ml)", text: $prefMilkVolume).keyboardType(.decimalPad)
-            Picker("Espresso style", selection: $prefStyle) {
-                Text("None").tag("")
-                ForEach(CremaDomain.espressoStyles) { st in
-                    Text("\(st.label) (\(Int(st.dose))→\(Int(st.yield))g · \(Int(st.time))s)").tag(st.id)
-                }
-            }
-            Button("Save defaults") {
-                Task { await savePreferences() }
-            }
-            .foregroundStyle(CremaTheme.copper)
-        }
-    }
-
-    private var homeAssistantSection: some View {
-        Section {
-            if let revealedReadToken {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Copy now — shown only once")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(CremaTheme.warnAmber)
-                    Text(revealedReadToken)
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                    Button("Copy read token") {
-                        UIPasteboard.general.string = revealedReadToken
-                        store.showToast("Token copied")
+                NavigationLink {
+                    CoffeeBarView()
+                } label: {
+                    HStack {
+                        Label("Open Homelab Bar Settings", systemImage: "cup.and.saucer.fill")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
                     }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 11)
+                    .background(CremaTheme.copper)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+
+                if let barURL = URL(string: "https://homebar.tavishj.site") {
+                    Link(destination: barURL) {
+                        Label("Open live bar in Safari", systemImage: "safari")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(CremaTheme.copper)
+                    }
+                }
+            }
+        }
+    }
+
+    private var defaultsCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                cardHeader("BREWING", title: "Recipe & Gear Defaults")
+
+                HStack(spacing: 10) {
+                    styledField("MACHINE", text: $prefMachine)
+                    styledField("GRINDER", text: $prefGrinder)
+                }
+                styledField("BASKET", text: $prefBasket)
+
+                HStack(spacing: 10) {
+                    styledField("DOSE (G)", text: $prefDose, keyboard: .decimalPad)
+                    styledField("YIELD (G)", text: $prefYield, keyboard: .decimalPad)
+                    styledField("TEMP (°C)", text: $prefTemp, keyboard: .decimalPad)
+                }
+
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("DEFAULT MILK")
+                            .font(.system(size: 10, weight: .semibold))
+                            .tracking(1.1)
+                            .foregroundStyle(.secondary)
+                        Picker("Default milk", selection: $prefMilkType) {
+                            ForEach(CremaDomain.milkTypes, id: \.self) { m in
+                                Text(m.isEmpty ? "Not specified" : m).tag(m)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(CremaTheme.cream)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    styledField("MILK (ML)", text: $prefMilkVolume, keyboard: .decimalPad)
+                }
+
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("ESPRESSO STYLE")
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(1.1)
+                        .foregroundStyle(.secondary)
+                    Picker("Espresso style", selection: $prefStyle) {
+                        Text("None").tag("")
+                        ForEach(CremaDomain.espressoStyles) { st in
+                            Text("\(st.label) (\(Int(st.dose))→\(Int(st.yield))g · \(Int(st.time))s)").tag(st.id)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(CremaTheme.cream)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+
+                Button {
+                    Task { await savePreferences() }
+                } label: {
+                    Text("Save Defaults")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 11)
+                        .background(CremaTheme.copper)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+            }
+        }
+    }
+
+    private var toolsAndNfcCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                cardHeader("UTILITIES", title: "Tools & NFC")
+
+                actionRow(icon: "sparkles.rectangle.stack", title: "Month in Review (Share Card)", tint: CremaTheme.copper) {
+                    showRecap = true
+                }
+                Divider().overlay(CremaTheme.line)
+                actionRow(icon: "slider.horizontal.below.square.filled.and.square", title: "Brew Ratio Calculator", tint: CremaTheme.ink) {
+                    showRatioCalc = true
+                }
+                Divider().overlay(CremaTheme.line)
+                actionRow(icon: "wave.3.right.circle.fill", title: "Program NFC Sticker (In-App)", tint: CremaTheme.copper) {
+                    showNFCWriter = true
+                }
+                Divider().overlay(CremaTheme.line)
+                actionRow(icon: "doc.on.doc", title: "Copy \(nfcNativeURL) Shortcut URL", tint: CremaTheme.ink) {
+                    UIPasteboard.general.string = nfcNativeURL
+                    store.hapticSuccess()
+                    store.showToast("Copied \(nfcNativeURL)")
+                }
+                Divider().overlay(CremaTheme.line)
+                actionRow(icon: "bolt.horizontal.circle", title: "Open Apple Shortcuts", tint: CremaTheme.ink) {
+                    if let url = URL(string: "shortcuts://") {
+                        UIApplication.shared.open(url)
+                    }
+                }
+            }
+        }
+    }
+
+    private var homeAssistantCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    cardHeader("INTEGRATION", title: "Home Assistant")
+                    Spacer()
+                    if let status = readTokenStatus {
+                        CremaPill(text: status.active ? "Active" : "Not created", style: status.active ? .olive : .line)
+                    }
+                }
+
+                if let revealedReadToken {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Copy now — shown only once")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(CremaTheme.warnAmber)
+                        Text(revealedReadToken)
+                            .font(.system(.caption, design: .monospaced))
+                            .textSelection(.enabled)
+                            .padding(10)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(CremaTheme.cream)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        Button("Copy read token") {
+                            UIPasteboard.general.string = revealedReadToken
+                            store.showToast("Token copied")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(CremaTheme.copper)
+                    }
+                }
+
+                HStack(spacing: 10) {
+                    Button(readTokenStatus?.active == true ? "Replace HA token" : "Create HA read token") {
+                        Task {
+                            do {
+                                let tok = try await CremaAPIClient.shared.issueReadToken()
+                                self.revealedReadToken = tok
+                                self.readTokenStatus = try? await CremaAPIClient.shared.fetchReadTokenStatus()
+                                store.showToast("Read token generated")
+                            } catch {
+                                store.showToast(error.localizedDescription, isError: true)
+                            }
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(CremaTheme.copper)
-                }
-            } else if let status = readTokenStatus {
-                HStack {
-                    Text("Read-only token")
-                    Spacer()
-                    Text(status.active ? "Active" : "Not created")
-                        .foregroundStyle(status.active ? CremaTheme.okGreen : .secondary)
-                }
-            }
 
-            Button(readTokenStatus?.active == true ? "Replace HA token" : "Create HA read token") {
-                Task {
-                    do {
-                        let tok = try await CremaAPIClient.shared.issueReadToken()
-                        self.revealedReadToken = tok
-                        self.readTokenStatus = try? await CremaAPIClient.shared.fetchReadTokenStatus()
-                        store.showToast("Read token generated")
-                    } catch {
-                        store.showToast(error.localizedDescription, isError: true)
+                    Spacer()
+
+                    if readTokenStatus?.active == true {
+                        Button("Revoke", role: .destructive) {
+                            Task {
+                                self.readTokenStatus = try? await CremaAPIClient.shared.revokeReadToken()
+                                self.revealedReadToken = nil
+                                store.showToast("Read token revoked")
+                            }
+                        }
+                        .font(.subheadline.weight(.medium))
                     }
                 }
             }
-            .foregroundStyle(CremaTheme.copper)
+        }
+    }
 
-            if readTokenStatus?.active == true {
-                Button("Revoke HA token", role: .destructive) {
+    private var adminCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                cardHeader("ADMIN", title: "Approval Queue")
+
+                if let adminReg {
+                    Toggle("Require approval for sign-ups", isOn: Binding(
+                        get: { adminReg.registrationApproval },
+                        set: { next in
+                            Task {
+                                try? await CremaAPIClient.shared.setRegistrationApproval(next)
+                                self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
+                            }
+                        }
+                    ))
+                    .tint(CremaTheme.copper)
+
+                    if adminReg.pending.isEmpty {
+                        Text("No sign-up requests waiting")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(adminReg.pending) { req in
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(req.name).font(.subheadline.weight(.medium))
+                                    Text(req.email).font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Button("Approve") {
+                                    Task {
+                                        try? await CremaAPIClient.shared.handlePendingUser(id: req.id, approve: true)
+                                        self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
+                                        store.showToast("Approved \(req.name)")
+                                    }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .tint(CremaTheme.copper)
+                                Button("Decline", role: .destructive) {
+                                    Task {
+                                        try? await CremaAPIClient.shared.handlePendingUser(id: req.id, approve: false)
+                                        self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
+                                    }
+                                }
+                                .buttonStyle(.bordered)
+                            }
+                        }
+                    }
+                } else {
+                    ProgressView().tint(CremaTheme.copper)
+                }
+            }
+        }
+    }
+
+    private var appUpdatesCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    cardHeader("APP BUILD", title: "Updates")
+                    Spacer()
+                    CremaPill(text: "v\(AppVersion.currentString) (\(AppVersion.currentBuild))", style: .cream)
+                }
+
+                if let ios = store.latestRelease?.ios {
+                    HStack {
+                        Text("Latest on server")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("v\(ios.version) (\(ios.build))")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(store.hasNewerRelease ? CremaTheme.copper : .secondary)
+                    }
+                }
+
+                Button("Check for update") {
                     Task {
-                        self.readTokenStatus = try? await CremaAPIClient.shared.revokeReadToken()
-                        self.revealedReadToken = nil
-                        store.showToast("Read token revoked")
+                        await store.checkForUpdate()
+                        store.showToast(store.hasNewerRelease ? "Update available!" : "You're on the latest build")
                     }
                 }
-            }
-        } header: {
-            Text("Home Assistant (HACS)")
-        } footer: {
-            Text("Exposes read-only shot stats at /api/stats for Crema for Home Assistant.")
-        }
-    }
-
-    private var appUpdatesSection: some View {
-        Section("App & Updates (AltStore / SideStore)") {
-            HStack {
-                Text("Installed")
-                Spacer()
-                Text("v\(AppVersion.currentString) (\(AppVersion.currentBuild))")
-                    .foregroundStyle(.secondary)
-            }
-            if let ios = store.latestRelease?.ios {
-                HStack {
-                    Text("Latest on server")
-                    Spacer()
-                    Text("v\(ios.version) (\(ios.build))")
-                        .foregroundStyle(store.hasNewerRelease ? CremaTheme.copper : .secondary)
-                }
-            }
-            Button {
-                if let urlStr = store.latestRelease?.altstoreAddUrl, let url = URL(string: urlStr),
-                   UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url)
-                } else if let urlStr = store.latestRelease?.sidestoreAddUrl, let url = URL(string: urlStr),
-                          UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url)
-                } else if let src = store.latestRelease?.altstoreSourceUrl {
-                    UIPasteboard.general.string = src
-                    store.showToast("Copied source URL")
-                }
-            } label: {
-                Label("Add / Update in AltStore", systemImage: "square.and.arrow.down")
-            }
-            .foregroundStyle(CremaTheme.copper)
-
-            Button {
-                if let urlStr = store.latestRelease?.sidestoreAddUrl, let url = URL(string: urlStr),
-                   UIApplication.shared.canOpenURL(url) {
-                    UIApplication.shared.open(url)
-                } else if let src = store.latestRelease?.altstoreSourceUrl {
-                    UIPasteboard.general.string = src
-                    store.showToast("Copied SideStore source URL")
-                }
-            } label: {
-                Label("Open in SideStore", systemImage: "arrow.triangle.2.circlepath")
-            }
-
-            Button("Check for update") {
-                Task {
-                    await store.checkForUpdate()
-                    store.showToast(store.hasNewerRelease ? "Update available!" : "You're on the latest build")
-                }
-            }
-        }
-    }
-
-    private var homelabBarSection: some View {
-        Section("Homelab Bar") {
-            NavigationLink {
-                CoffeeBarView()
-            } label: {
-                Label("Coffee Bar & Guest PIN", systemImage: "cup.and.saucer")
-                    .foregroundStyle(CremaTheme.ink)
-            }
-            if let barURL = URL(string: "https://homebar.tavishj.site") {
-                Link(destination: barURL) {
-                    Label("Open live bar (homebar.tavishj.site)", systemImage: "safari")
-                }
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(CremaTheme.copper)
             }
         }
     }
 
-    private var adminSection: some View {
-        Section("Admin Approval Queue") {
-            if let adminReg {
-                Toggle("Require approval for sign-ups", isOn: Binding(
-                    get: { adminReg.registrationApproval },
-                    set: { next in
-                        Task {
-                            try? await CremaAPIClient.shared.setRegistrationApproval(next)
-                            self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
-                        }
-                    }
-                ))
-                .tint(CremaTheme.copper)
+    private var accountCard: some View {
+        CremaCard {
+            VStack(alignment: .leading, spacing: 12) {
+                cardHeader("ACCOUNT", title: "Server & Security")
 
-                if adminReg.pending.isEmpty {
-                    Text("No requests waiting")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(adminReg.pending) { req in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(req.name).font(.subheadline.weight(.medium))
-                                Text(req.email).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button("Approve") {
-                                Task {
-                                    try? await CremaAPIClient.shared.handlePendingUser(id: req.id, approve: true)
-                                    self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
-                                    store.showToast("Approved \(req.name)")
-                                }
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .tint(CremaTheme.copper)
-                            Button("Decline", role: .destructive) {
-                                Task {
-                                    try? await CremaAPIClient.shared.handlePendingUser(id: req.id, approve: false)
-                                    self.adminReg = try? await CremaAPIClient.shared.fetchAdminRegistration()
-                                }
-                            }
-                            .buttonStyle(.bordered)
-                        }
+                Button {
+                    showServerSheet = true
+                } label: {
+                    HStack {
+                        Label("Server", systemImage: "server.rack")
+                            .foregroundStyle(CremaTheme.ink)
+                        Spacer()
+                        Text(settings.baseURL.host ?? settings.baseURL.absoluteString)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
+                }
+
+                Divider().overlay(CremaTheme.line)
+
+                actionRow(icon: "key.fill", title: "Change password", tint: CremaTheme.ink) {
+                    showPasswordSheet = true
+                }
+
+                Divider().overlay(CremaTheme.line)
+
+                Button(role: .destructive) {
+                    confirmSignOut = true
+                } label: {
+                    Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                        .font(.subheadline.weight(.medium))
                 }
             }
         }
     }
 
-    private var accountSection: some View {
-        Section("Account & Server") {
-            Button {
-                showServerSheet = true
-            } label: {
-                HStack {
-                    Text("Server")
-                    Spacer()
-                    Text(settings.baseURL.host ?? settings.baseURL.absoluteString)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .foregroundStyle(CremaTheme.ink)
+    private func cardHeader(_ eyebrow: String, title: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(eyebrow)
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(1.4)
+                .foregroundStyle(CremaTheme.copper)
+            Text(title)
+                .font(.system(size: 18, weight: .semibold, design: .serif))
+                .foregroundStyle(CremaTheme.ink)
+        }
+    }
 
-            Button("Change password") {
-                showPasswordSheet = true
-            }
-            .foregroundStyle(CremaTheme.ink)
+    private func styledField(_ label: String, text: Binding<String>, keyboard: UIKeyboardType = .default) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(label)
+                .font(.system(size: 10, weight: .semibold))
+                .tracking(1.1)
+                .foregroundStyle(.secondary)
+            TextField("", text: text)
+                .keyboardType(keyboard)
+                .textFieldStyle(.plain)
+                .padding(10)
+                .background(CremaTheme.cream)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+    }
 
-            Button("Sign out", role: .destructive) {
-                confirmSignOut = true
+    private func actionRow(icon: String, title: String, tint: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Label(title, systemImage: icon)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(tint)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
     }
