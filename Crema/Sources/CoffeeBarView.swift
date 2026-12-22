@@ -80,62 +80,62 @@ struct CoffeeBarView: View {
     }
 
     private var heroCard: some View {
-        ZStack(alignment: .topTrailing) {
-            EspressoRippleRings()
-                .offset(x: 95, y: -95)
-
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("HOMELAB BAR")
-                        .font(.system(size: 11, weight: .semibold))
-                        .tracking(1.6)
-                        .foregroundStyle(CremaTheme.heroClay)
-                    Spacer()
-                    Text(pinEnabled ? "PIN ON · \(guestPin)" : "PIN OFF")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(CremaTheme.heroClay.opacity(0.22))
-                        .foregroundStyle(CremaTheme.espressoText)
-                        .clipShape(Capsule())
-                }
-
-                Text(barTitle.isEmpty ? "Tavish's Coffee Bar" : barTitle)
-                    .font(.system(size: 24, weight: .semibold, design: .serif))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("HOMELAB BAR")
+                    .font(.system(size: 11, weight: .semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(CremaTheme.heroClay)
+                Spacer()
+                Text(pinEnabled ? "PIN ON · \(guestPin)" : "PIN OFF")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(CremaTheme.heroClay.opacity(0.22))
                     .foregroundStyle(CremaTheme.espressoText)
+                    .clipShape(Capsule())
+            }
 
-                if !barSubtitle.isEmpty {
-                    Text(barSubtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(CremaTheme.espressoText.opacity(0.75))
-                }
+            Text(barTitle.isEmpty ? "Tavish's Coffee Bar" : barTitle)
+                .font(.system(size: 24, weight: .semibold, design: .serif))
+                .foregroundStyle(CremaTheme.espressoText)
 
-                HStack(spacing: 10) {
-                    if let u = URL(string: "https://homebar.tavishj.site") {
-                        Link(destination: u) {
-                            Label("Bar Board", systemImage: "safari")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(CremaTheme.heroClay)
-                                .foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        }
+            if !barSubtitle.isEmpty {
+                Text(barSubtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(CremaTheme.espressoText.opacity(0.75))
+            }
+
+            HStack(spacing: 10) {
+                if let u = URL(string: "https://homebar.tavishj.site") {
+                    Link(destination: u) {
+                        Label("Bar Board", systemImage: "safari")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(CremaTheme.heroClay)
+                            .foregroundStyle(.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                     }
-                    if let g = URL(string: "https://homebar.tavishj.site/guest") {
-                        Link(destination: g) {
-                            Label("Guest Page", systemImage: "person.2")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(CremaTheme.espressoText.opacity(0.14))
-                                .foregroundStyle(CremaTheme.espressoText)
-                                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                        }
+                }
+                if let g = URL(string: "https://homebar.tavishj.site/guest") {
+                    Link(destination: g) {
+                        Label("Guest Page", systemImage: "person.2")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(CremaTheme.espressoText.opacity(0.14))
+                            .foregroundStyle(CremaTheme.espressoText)
+                            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                     }
                 }
             }
-            .padding(18)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topTrailing) {
+            EspressoRippleRings()
+                .offset(x: 95, y: -95)
         }
         .background(CremaTheme.espressoHero)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

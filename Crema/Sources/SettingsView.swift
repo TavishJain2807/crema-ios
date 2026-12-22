@@ -70,6 +70,19 @@ struct SettingsView: View {
                         .font(.system(size: 19, weight: .semibold, design: .serif))
                         .foregroundStyle(CremaTheme.ink)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        Task {
+                            await store.refreshSilently()
+                            await loadExtras()
+                            store.showToast("Synced")
+                        }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                            .foregroundStyle(CremaTheme.copper)
+                    }
+                    .accessibilityLabel("Sync settings")
+                }
             }
             .task {
                 loadUserFields()
@@ -102,76 +115,76 @@ struct SettingsView: View {
     }
 
     private var profileHeroCard: some View {
-        ZStack(alignment: .topTrailing) {
-            EspressoRippleRings()
-                .offset(x: 95, y: -95)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                let initial = String((store.user?.name.first ?? "T")).uppercased()
+                ZStack {
+                    Circle()
+                        .fill(CremaTheme.heroClay.opacity(0.28))
+                        .frame(width: 52, height: 52)
+                    Text(initial)
+                        .font(.system(size: 22, weight: .semibold, design: .serif))
+                        .foregroundStyle(CremaTheme.espressoText)
+                }
 
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
-                    let initial = String((store.user?.name.first ?? "T")).uppercased()
-                    ZStack {
-                        Circle()
-                            .fill(CremaTheme.heroClay.opacity(0.28))
-                            .frame(width: 52, height: 52)
-                        Text(initial)
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text(store.user?.name ?? "Barista")
                             .font(.system(size: 22, weight: .semibold, design: .serif))
                             .foregroundStyle(CremaTheme.espressoText)
-                    }
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 8) {
-                            Text(store.user?.name ?? "Barista")
-                                .font(.system(size: 22, weight: .semibold, design: .serif))
+                        if store.user?.admin == true {
+                            Text("ADMIN")
+                                .font(.system(size: 9, weight: .bold))
+                                .tracking(1.1)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(CremaTheme.heroClay.opacity(0.32))
                                 .foregroundStyle(CremaTheme.espressoText)
-                            if store.user?.admin == true {
-                                Text("ADMIN")
-                                    .font(.system(size: 9, weight: .bold))
-                                    .tracking(1.1)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 3)
-                                    .background(CremaTheme.heroClay.opacity(0.32))
-                                    .foregroundStyle(CremaTheme.espressoText)
-                                    .clipShape(Capsule())
-                            }
-                        }
-                        if let email = store.user?.email {
-                            Text(email)
-                                .font(.caption)
-                                .foregroundStyle(CremaTheme.espressoText.opacity(0.7))
+                                .clipShape(Capsule())
                         }
                     }
-                    Spacer()
-                }
-
-                HStack(spacing: 10) {
-                    TextField("Display name", text: $nameText)
-                        .textFieldStyle(.plain)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 9)
-                        .background(CremaTheme.espressoText.opacity(0.12))
-                        .foregroundStyle(CremaTheme.espressoText)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    Button("Save") {
-                        Task {
-                            do {
-                                _ = try await CremaAPIClient.shared.updateName(nameText)
-                                await store.refreshSilently()
-                                store.showToast("Profile updated")
-                            } catch {
-                                store.showToast(error.localizedDescription, isError: true)
-                            }
-                        }
+                    if let email = store.user?.email {
+                        Text(email)
+                            .font(.caption)
+                            .foregroundStyle(CremaTheme.espressoText.opacity(0.7))
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 9)
-                    .background(CremaTheme.heroClay)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
+                Spacer()
             }
-            .padding(18)
+
+            HStack(spacing: 10) {
+                TextField("Display name", text: $nameText)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(CremaTheme.espressoText.opacity(0.12))
+                    .foregroundStyle(CremaTheme.espressoText)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                Button("Save") {
+                    Task {
+                        do {
+                            _ = try await CremaAPIClient.shared.updateName(nameText)
+                            await store.refreshSilently()
+                            store.showToast("Profile updated")
+                        } catch {
+                            store.showToast(error.localizedDescription, isError: true)
+                        }
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 9)
+                .background(CremaTheme.heroClay)
+                .foregroundStyle(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topTrailing) {
+            EspressoRippleRings()
+                .offset(x: 95, y: -95)
         }
         .background(CremaTheme.espressoHero)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
