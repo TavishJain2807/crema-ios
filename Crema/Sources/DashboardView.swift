@@ -48,39 +48,36 @@ struct DashboardView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 8) {
+                ToolbarItem(placement: .principal) {
+                    HStack(spacing: 6) {
                         Image(systemName: "cup.and.saucer.fill")
                             .font(.subheadline)
                             .foregroundStyle(CremaTheme.copper)
                         Text("Crema")
-                            .font(.system(size: 20, weight: .semibold, design: .serif))
+                            .font(.system(size: 19, weight: .semibold, design: .serif))
                             .foregroundStyle(CremaTheme.ink)
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 12) {
-                        if !store.shots.isEmpty {
-                            Button {
-                                showRecap = true
-                            } label: {
-                                Image(systemName: "sparkles.rectangle.stack")
-                                    .foregroundStyle(CremaTheme.copper)
-                            }
-                            .accessibilityLabel("Month in review")
-                        }
+                if !store.shots.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            store.openLog(prefill: LogPrefill())
+                            showRecap = true
                         } label: {
-                            Label("Log a shot", systemImage: "plus")
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(CremaTheme.copper)
-                                .foregroundStyle(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 9))
+                            Image(systemName: "sparkles.rectangle.stack")
+                                .foregroundStyle(CremaTheme.copper)
                         }
+                        .accessibilityLabel("Month in review")
                     }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        store.openLog(prefill: LogPrefill())
+                    } label: {
+                        Image(systemName: "plus")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(CremaTheme.copper)
+                    }
+                    .accessibilityLabel("Log a shot")
                 }
             }
             .sheet(isPresented: $showRecap) {
