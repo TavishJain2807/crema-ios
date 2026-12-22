@@ -17,6 +17,9 @@ struct CoffeeBarView: View {
     @State private var showRemaining = true
     @State private var drinks: [CoffeeBarDrink] = []
     @State private var milksText = ""
+    @State private var newDrinkName = ""
+    @State private var newDrinkDesc = ""
+    @State private var newDrinkTag = "Hot"
 
     private var previewMilks: [String] {
         milksText
@@ -223,23 +226,87 @@ struct CoffeeBarView: View {
                 if !drinks.isEmpty {
                     Divider().overlay(CremaTheme.line)
                     ForEach($drinks) { $drink in
-                        Toggle(isOn: Binding(
-                            get: { drink.enabled ?? true },
-                            set: { drink.enabled = $0 }
-                        )) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(drink.name)
-                                    .font(.subheadline.weight(.medium))
-                                    .foregroundStyle(CremaTheme.ink)
-                                if let tag = drink.tag, !tag.isEmpty {
-                                    Text(tag)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                        HStack(spacing: 10) {
+                            Toggle(isOn: Binding(
+                                get: { drink.enabled ?? true },
+                                set: { drink.enabled = $0 }
+                            )) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(drink.name)
+                                        .font(.subheadline.weight(.medium))
+                                        .foregroundStyle(CremaTheme.ink)
+                                    if let desc = drink.desc, !desc.isEmpty {
+                                        Text(desc)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    if let tag = drink.tag, !tag.isEmpty {
+                                        Text(tag)
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundStyle(CremaTheme.copper)
+                                    }
                                 }
                             }
+                            .tint(CremaTheme.copper)
+
+                            Button(role: .destructive) {
+                                drinks.removeAll { $0.id == drink.id }
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.caption)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
                         }
-                        .tint(CremaTheme.copper)
                     }
+                }
+
+                Divider().overlay(CremaTheme.line)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("ADD CUSTOM DRINK")
+                        .font(.system(size: 10, weight: .semibold))
+                        .tracking(1.1)
+                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        TextField("Drink name", text: $newDrinkName)
+                            .textFieldStyle(.plain)
+                            .padding(9)
+                            .background(CremaTheme.cream)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        TextField("Tag (Hot/Iced)", text: $newDrinkTag)
+                            .textFieldStyle(.plain)
+                            .frame(width: 95)
+                            .padding(9)
+                            .background(CremaTheme.cream)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                    TextField("Description", text: $newDrinkDesc)
+                        .textFieldStyle(.plain)
+                        .padding(9)
+                        .background(CremaTheme.cream)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    Button {
+                        let name = newDrinkName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !name.isEmpty else { return }
+                        let slug = name.lowercased().replacingOccurrences(of: " ", with: "_")
+                        let tag = newDrinkTag.trimmingCharacters(in: .whitespacesAndNewlines)
+                        drinks.append(CoffeeBarDrink(
+                            id: slug.isEmpty ? UUID().uuidString : slug,
+                            name: name,
+                            desc: newDrinkDesc.trimmingCharacters(in: .whitespacesAndNewlines),
+                            tag: tag.isEmpty ? "Hot" : tag,
+                            enabled: true
+                        ))
+                        newDrinkName = ""
+                        newDrinkDesc = ""
+                        newDrinkTag = "Hot"
+                        Task { await saveSettings() }
+                    } label: {
+                        Label("Add Drink", systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(CremaTheme.copper)
+                    }
+                    .disabled(newDrinkName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
