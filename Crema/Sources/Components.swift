@@ -255,7 +255,7 @@ struct BalanceRadarChart: View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
             let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
-            let radius = size * 0.34
+            let radius = size * 0.28
             let n = axes.count
 
             ZStack {
