@@ -233,3 +233,94 @@ struct CameraImagePicker: UIViewControllerRepresentable {
         }
     }
 }
+
+struct BalanceRadarChart: View {
+    let acidity: Int?
+    let bodyScore: Int?
+    let sweetness: Int?
+    let bitterness: Int?
+    let aftertaste: Int?
+
+    private var axes: [(String, Int)] {
+        [
+            ("Acidity", acidity ?? 0),
+            ("Body", bodyScore ?? 0),
+            ("Sweetness", sweetness ?? 0),
+            ("Bitterness", bitterness ?? 0),
+            ("Aftertaste", aftertaste ?? 0),
+        ]
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+            let radius = size * 0.34
+            let n = axes.count
+
+            ZStack {
+                ForEach(1...5, id: \.self) { level in
+                    Path { path in
+                        for i in 0..<n {
+                            let pt = point(index: i, count: n, center: center, r: radius * CGFloat(level) / 5.0)
+                            if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                        }
+                        path.closeSubpath()
+                    }
+                    .stroke(CremaTheme.line, lineWidth: 1)
+                }
+
+                Path { path in
+                    for i in 0..<n {
+                        path.move(to: center)
+                        path.addLine(to: point(index: i, count: n, center: center, r: radius))
+                    }
+                }
+                .stroke(CremaTheme.line, lineWidth: 1)
+
+                Path { path in
+                    for i in 0..<n {
+                        let val = max(0.25, Double(axes[i].1))
+                        let pt = point(index: i, count: n, center: center, r: radius * CGFloat(val) / 5.0)
+                        if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                    }
+                    path.closeSubpath()
+                }
+                .fill(CremaTheme.copper.opacity(0.24))
+
+                Path { path in
+                    for i in 0..<n {
+                        let val = max(0.25, Double(axes[i].1))
+                        let pt = point(index: i, count: n, center: center, r: radius * CGFloat(val) / 5.0)
+                        if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
+                    }
+                    path.closeSubpath()
+                }
+                .stroke(CremaTheme.copper, style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+
+                ForEach(0..<n, id: \.self) { i in
+                    let val = axes[i].1
+                    if val > 0 {
+                        let pt = point(index: i, count: n, center: center, r: radius * CGFloat(val) / 5.0)
+                        Circle()
+                            .fill(CremaTheme.copper)
+                            .overlay(Circle().stroke(CremaTheme.paper, lineWidth: 1.5))
+                            .frame(width: 7, height: 7)
+                            .position(pt)
+                    }
+                    let lp = point(index: i, count: n, center: center, r: radius + 24)
+                    Text(val > 0 ? "\(axes[i].0) · \(val)" : axes[i].0)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(CremaTheme.inkSoft)
+                        .position(lp)
+                }
+            }
+        }
+        .frame(height: 220)
+    }
+
+    private func point(index: Int, count: Int, center: CGPoint, r: CGFloat) -> CGPoint {
+        let angle = -CGFloat.pi / 2 + (2 * CGFloat.pi * CGFloat(index)) / CGFloat(count)
+        return CGPoint(x: center.x + r * cos(angle), y: center.y + r * sin(angle))
+    }
+}

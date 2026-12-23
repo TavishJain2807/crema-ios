@@ -294,6 +294,13 @@ struct ShotDetailView: View {
                                 Text("Balance")
                                     .font(.headline)
                                     .foregroundStyle(CremaTheme.ink)
+                                BalanceRadarChart(
+                                    acidity: shot.acidity,
+                                    bodyScore: shot.body,
+                                    sweetness: shot.sweetness,
+                                    bitterness: shot.bitterness,
+                                    aftertaste: shot.aftertaste
+                                )
                                 balanceBar("Acidity", shot.acidity)
                                 balanceBar("Body", shot.body)
                                 balanceBar("Sweetness", shot.sweetness)
